@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroSync OCR</title>
+  <meta name="description" content="NeuroSync OCR - Hızlı ve doğru metin tanıma çözümü. Görsellerden ve PDF'lerden metin çıkarın, iş akışınızı otomatikleştirin.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="#hero" class="brand">
+        <span class="brand-text">NeuroSync OCR</span>
+      </a>
+      <nav class="nav-menu" id="navMenu">
+        <a href="#features">Özellikler</a>
+        <a href="#demo">Demo</a>
+        <a href="#pricing">Fiyatlar</a>
+        <a href="#faq">SSS</a>
+        <a href="#contact">İletişim</a>
+        <a href="login.html" class="btn btn-sm">Giriş yap/Kayıt ol</a>
+      </nav>
+      <button id="navToggle" class="nav-toggle" aria-label="Menüyü aç/kapat" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Video banner: navbarın hemen altında -->
+  <section class="video-banner">
+    <div class="container">
+      <video id="heroVideo" class="video-fluid" src="uploads/video.mp4" autoplay muted loop playsinline preload="auto"></video>
+    </div>
+    <div class="enter">
+      <button id="enterBtn">HEMEN BAŞLA</button>
+    </div>
+  </section>
+
+  <main>
+    <section id="hero" class="section hero">
+      <div class="container grid-2">
+        <div class="hero-copy">
+          <h1>Belgeleriniz saniyeler içinde okunabilir veriye dönüşsün</h1>
+          <p>NeuroSync OCR; görsel, PDF ve taranmış dokümanlardan yüksek doğrulukla metin çıkarır. İş akışınızı hızlandırın, hataları azaltın.</p>
+          <div class="cta-row">
+            <a href="#demo" class="btn btn-lg">Canlı Demoyu Gör</a>
+            <a href="#features" class="btn btn-outline btn-lg">Özellikleri Keşfet</a>
+          </div>
+          <div class="trust-row">
+            <span class="kpi"><strong>98%+</strong> doğruluk</span>
+            <span class="kpi"><strong>50+ </strong>format</span>
+            <span class="kpi"><strong>REST</strong> API</span>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="card preview">
+            <div class="preview-header">Önizleme</div>
+            <div class="preview-body">
+              <div class="file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="96" height="96" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM13 9V3.5L18.5 9H13z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section features">
+      <div class="container">
+        <h2>Güçlü Özellikler</h2>
+        <p class="section-lead">Kurumsal ölçekte hızlı, güvenli ve esnek OCR.</p>
+        <div class="cards">
+          <article class="card feature">
+            <div class="icon">🧠</div>
+            <h3>Yapay zekâ destekli doğruluk</h3>
+            <p>Düşük kaliteli taramalarda dahi yüksek başarı; dil ve yazı tipi uyarlamaları.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon">⚡</div>
+            <h3>Gerçek zamanlı işlem</h3>
+            <p>Toplu işler için kuyruk yönetimi, anlık işler için düşük gecikme.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon">🔐</div>
+            <h3>Güvenlik ve gizlilik</h3>
+            <p>Veriler şifreli aktarılır ve isteğe bağlı olarak kalıcı olarak saklanmaz.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon">🧩</div>
+            <h3>Kolay entegrasyon</h3>
+            <p>Basit REST API, SDK’lar ve webhook’lar ile birkaç dakikada kurulum.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section demo">
+      <div class="container grid-2">
+        <div class="demo-left">
+          <h2>Canlı Demo</h2>
+          <p>Bir görsel yükleyin veya sürükleyip bırakın. Metin çıkarımı yerelde simüle edilir.</p>
+          <div class="uploader" id="uploader">
+            <input type="file" id="fileInput" accept="image/*,application/pdf">
+            <label for="fileInput">Dosya seçin veya buraya bırakın</label>
+          </div>
+          <p class="note">Not: Bu demo örnek amaçlıdır. Gerçek sistem entegrasyonu için API kullanın.</p>
+        </div>
+        <div class="demo-right">
+          <div class="card demo-output">
+            <div class="demo-output-header">Çıkarılan Metin</div>
+            <pre id="demoText" class="demo-text">Henüz bir dosya yüklenmedi.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section pricing">
+      <div class="container">
+        <h2>Basit ve Şeffaf Fiyatlandırma</h2>
+        <div class="price-cards">
+          <div class="card price">
+            <h3>Başlangıç</h3>
+            <p class="price-tag">₺0 <span>/ 100 sayfa</span></p>
+            <ul>
+              <li>Standart OCR</li>
+              <li>Tek dil desteği</li>
+              <li>Topluluk desteği</li>
+            </ul>
+            <a href="#contact" class="btn btn-block">Hemen Başla</a>
+          </div>
+          <div class="card price highlighted">
+            <h3>Profesyonel</h3>
+            <p class="price-tag">₺799 <span>/ ay</span></p>
+            <ul>
+              <li>Gelişmiş OCR + tablolar</li>
+              <li>Birden çok dil</li>
+              <li>Öncelikli destek</li>
+            </ul>
+            <a href="#contact" class="btn btn-block">Satın Al</a>
+          </div>
+          <div class="card price">
+            <h3>Kurumsal</h3>
+            <p class="price-tag">Özel</p>
+            <ul>
+              <li>Özel SLA</li>
+              <li>On-prem veya VPC</li>
+              <li>Adanmış destek</li>
+            </ul>
+            <a href="#contact" class="btn btn-block">Teklif Al</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section faq">
+      <div class="container">
+        <h2>Sık Sorulan Sorular</h2>
+        <div class="accordion" id="faqList">
+          <details>
+            <summary>Hangi dosya türlerini destekliyorsunuz?</summary>
+            <p>JPEG, PNG, TIFF, PDF ve daha fazlası. Toplam 50+ format.</p>
+          </details>
+          <details>
+            <summary>Verilerim güvende mi?</summary>
+            <p>Aktarım ve depolamada şifreleme kullanırız. Talep edilirse veriler kalıcı tutulmaz.</p>
+          </details>
+          <details>
+            <summary>API entegrasyonu nasıl çalışır?</summary>
+            <p>REST uç noktaları ve webhook’lar ile kolayca bağlanabilirsiniz. Örnekler için bizimle iletişime geçin.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact">
+      <div class="container grid-2">
+        <div>
+          <h2>İletişime Geçin</h2>
+          <p>Demo veya fiyatlandırma hakkında bilgi için formu doldurun.</p>
+          <ul class="contact-list">
+            <li>✉️ neurosync33@gmail.com</li>
+            <li>📍 Mersin</li>
+          </ul>
+        </div>
+        <form class="card form" id="contactForm">
+          <label>Ad Soyad<input type="text" name="name" required></label>
+          <label>E-posta<input type="email" name="email" required></label>
+          <label>Mesaj<textarea name="message" rows="4" required></textarea></label>
+          <button type="submit" class="btn btn-block">Gönder</button>
+          <p id="formMsg" class="form-msg" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer">
+      <div>© <span id="year"></span> NeuroSync OCR</div>
+      <div class="footer-links">
+        <a href="#privacy">Gizlilik</a>
+        <a href="#terms">Koşullar</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/script.js"></script>
+  
+</body>
+</html>
+
+

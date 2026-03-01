@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroSync OCR — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Dashboard layout */
+    .page{
+      min-height:100vh;
+      background:#0c0f19;
+      color:#e6e8ef;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      display:flex
+    }
+    
+    /* Left Sidebar */
+    .sidebar{
+      width:280px;
+      background:#0f1424;
+      border-right:1px solid #1b2236;
+      padding:24px 0;
+      flex-shrink:0
+    }
+    
+    .nav-menu{
+      list-style:none;
+      margin:0;
+      padding:0;
+      display:block
+    }
+    .nav-item{
+      margin:0 0 4px
+    }
+    .nav-link{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px 24px;
+      color:#a4adc0;
+      text-decoration:none;
+      transition:all 0.2s ease;
+      border-left:3px solid transparent
+    }
+    .nav-link:hover{
+      background:#0c1222;
+      color:#e6e8ef
+    }
+    .nav-link.active{
+      background:#0c1222;
+      color:#e6e8ef;
+      border-left-color:#5b8cff
+    }
+    .nav-icon{
+      width:20px;
+      height:20px;
+      opacity:0.7
+    }
+    
+    /* Right Content Area */
+    .content{
+      flex:1;
+      padding:24px;
+      overflow-y:auto
+    }
+    .content-section{
+      display:none
+    }
+    .content-section.active{
+      display:block
+    }
+    
+    /* Original content styles */
+    .ana-grid{display:grid;grid-template-columns:1.5fr .9fr .6fr;gap:20px}
+
+    /* Left: Dropzone panel */
+    .panel{background:#0f1424;border:1px solid #1b2236;border-radius:14px}
+    .panel .panel-h{padding:14px 16px;border-bottom:1px solid #1b2236;font-weight:600}
+    .panel .panel-b{padding:16px}
+    .dropzone{border:2px dashed #2a3454;border-radius:12px;min-height:780px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;background:#0c1222;color:#cfd6ea;text-align:center;padding:16px;gap:10px;transition:border-color .2s ease}
+    .dz-inner{display:flex;flex-direction:column;align-items:center;gap:6px}
+    #dzInstructions .dz-title{font-size:24px}
+    .dropzone .dz-icon{color:#4895ff;margin-bottom:8px}
+    .dropzone .dz-title{font-size:26px;font-weight:700}
+    .dropzone .dz-sub{margin-top:4px;color:#a4adc0;font-size:11px}
+    .dz-actions{display:flex;gap:10px;margin-top:12px}
+    .dz-preview-list{width:100%;max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:rgba(12,18,34,0.8);border:1px solid #1b2236;border-radius:12px;padding:10px;text-align:left}
+    .dz-preview-list.empty{justify-content:center;align-items:center;padding:20px 12px}
+    .dz-preview-list:not(.empty) .dz-preview-empty{display:none}
+    .dz-preview-empty{color:#7c86a2;font-size:13px;margin:0}
+    .dz-preview-item{display:flex;align-items:center;gap:10px;background:#0f1424;border:1px solid #1b2236;border-radius:10px;padding:8px 10px}
+    .dz-preview-thumb{width:36px;height:36px;border-radius:8px;background:#12182b;display:grid;place-items:center;font-size:16px;color:#5b8cff;flex-shrink:0}
+    .dz-preview-info{flex:1;min-width:0}
+    .dz-preview-name{margin:0;font-size:12px;color:#d4dbf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dz-preview-meta{margin:2px 0 0;font-size:11px;color:#7c86a2}
+    .dz-preview-actions{display:flex;gap:6px}
+    .dz-preview-actions .btn-mini{padding:6px 10px;font-size:12px}
+    .dz-viewer{width:100%;flex:1;min-height:640px;display:none;background:#0f1424;border:1px solid #1b2236;border-radius:12px;overflow:auto;position:relative;padding:0}
+    .dz-viewer.visible{display:flex;align-items:flex-start;justify-content:center;padding:0}
+    .dz-viewer-content{width:100%;display:flex;justify-content:center;transform-origin:top center;transition:transform .2s ease}
+    .dz-viewer iframe,.dz-viewer embed{width:100%;height:100%;border:0;flex:1;min-height:640px}
+    .dz-viewer img{width:100%;height:100%;object-fit:contain}
+    .dz-zoom-controls{display:flex;justify-content:center;gap:12px;margin-top:6px}
+    .btn-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:#12182b;border:1px solid #2a3454;color:#d4dbf0;cursor:pointer;transition:all .2s ease}
+    .btn-icon:hover{border-color:#5b8cff;color:#5b8cff}
+    .btn-icon:disabled{opacity:0.35;cursor:not-allowed;border-color:#1b2236;color:#7c86a2}
+    .btn-icon svg{width:18px;height:18px;pointer-events:none}
+    .hidden{display:none!important}
+    .btn-ghost{background:transparent;border:1px solid #1b2236;color:#cfd6ea;border-radius:10px;padding:10px 14px}
+
+    /* Middle: Categories */
+    .checklist{height:360px;overflow:auto;border:1px solid #1b2236;border-radius:12px;padding:8px;background:#0c1222}
+    .checklist .row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px}
+    .checklist .row label{flex:1;display:flex;align-items:center;gap:8px;color:#d4dbf0;cursor:pointer}
+    .checklist .row label input{flex-shrink:0}
+    .row-delete{width:26px;height:26px;border-radius:50%;border:1px solid #2a3454;background:#12182b;color:#7c86a2;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;cursor:pointer;transition:all .2s ease}
+    .row-delete:hover{border-color:#5b8cff;color:#5b8cff;background:#151d33}
+    .checklist .row:hover{background:#0f1528}
+    .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .btn-mini{padding:8px 10px;border-radius:10px;border:1px solid #2a3a7a;background:linear-gradient(135deg,#5b8cff33,#7f56d933);color:#d9e2ff}
+
+    /* Right: Template/Options */
+    .options{display:grid;gap:14px}
+    .opt-card{background:#0f1424;border:1px solid #1b2236;border-radius:12px;padding:12px}
+    /* Pretty template toggle */
+    .opt-card.template{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .t-title{font-weight:600;color:#d4dbf0}
+    .switch{position:relative;display:inline-block;width:56px;height:32px}
+    .switch input{opacity:0;width:0;height:0}
+    .switch .slider{position:absolute;inset:0;background:#12182b;border:1px solid #2a3454;border-radius:999px;transition:.2s;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.04)}
+    .switch .slider:before{content:"";position:absolute;height:22px;width:22px;left:5px;top:4px;background:linear-gradient(135deg,#5b8cff,#7f56d9);border-radius:50%;transition:.2s;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+    .switch input:checked + .slider{background:linear-gradient(135deg,#0e1530,#0f1424);border-color:#2a3a7a}
+    .switch input:checked + .slider:before{transform:translateX(24px)}
+
+    /* Segmented template type */
+    .seg-title{font-size:12px;color:#a4adc0;margin-bottom:8px}
+    .seg-group{display:flex;flex-direction:column;gap:8px}
+    .seg-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid #1b2236;background:#0c1222;color:#cfd6ea;cursor:pointer}
+    .seg-item input{display:none}
+    .seg-main{flex:1;display:flex;align-items:center;gap:10px}
+    .seg-text{flex:1}
+    .seg-item .dot{width:14px;height:14px;border-radius:50%;border:2px solid #2a3454;box-shadow:inset 0 0 0 2px #0c1222}
+    .seg-item input:checked + .dot{border-color:#2a3a7a;background:linear-gradient(135deg,#5b8cff,#7f56d9)}
+    .seg-item input:checked ~ .seg-text{color:#e6e8ef}
+    .seg-item:hover{border-color:#2a3454;background:#0f1528}
+    .seg-delete{width:28px;height:28px;border-radius:50%;border:1px solid #2a3454;background:#12182b;color:#7c86a2;display:flex;align-items:center;justify-content:center;line-height:1;font-size:16px;cursor:pointer;transition:all .15s ease}
+    .seg-delete:hover{border-color:#5b8cff;color:#5b8cff;background:#151d33}
+    .seg-warning{margin-top:10px;font-size:12px;color:#ffae6b;background:rgba(255,174,107,0.08);border:1px solid rgba(255,174,107,0.25);padding:8px 10px;border-radius:10px;text-align:left}
+    .confirm-backdrop{position:fixed;inset:0;background:rgba(5,8,17,0.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:2000}
+    .confirm-dialog{background:#0f1424;border:1px solid #1b2236;border-radius:14px;padding:20px;max-width:320px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:16px}
+    .confirm-dialog p{margin:0;color:#e6e8ef;font-size:14px;line-height:1.5;text-align:center}
+    .confirm-actions{display:flex;gap:10px;justify-content:center}
+    .confirm-btn{flex:1;min-width:0;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:all .15s ease}
+    .confirm-btn.confirm{background:linear-gradient(135deg,#ff6b6b,#ff9770);border-color:#ff6b6b;color:#0f1424}
+    .confirm-btn.cancel{background:#12182b;border-color:#2a3454;color:#d4dbf0}
+    .confirm-btn:hover{filter:brightness(1.05)}
+    .confirm-btn.cancel:hover{border-color:#5b8cff;color:#5b8cff}
+
+    /* Bottom: Progress */
+    .progress{margin-top:20px}
+    .progress .label{font-weight:700;margin-bottom:8px}
+    .bar{height:20px;border-radius:999px;background:#12182b;border:1px solid #1b2236;overflow:hidden}
+    .bar > span{display:block;height:100%;width:24%;background:linear-gradient(90deg,#5b8cff,#7f56d9)}
+
+    @media (max-width: 1080px){
+      .ana-grid{grid-template-columns:1fr;gap:16px}
+    }
+
+
+
+
+
+
+
+    /* Ýki Kolonlu Çýktý Detayý Düzeni */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* Sol: Fatura Görüntüsü, Sað: Bilgi & Aksiyon Paneli */
+  gap: 20px;
+}
+
+/* Sað Kolon: Aksiyon ve Seçenekler Paneli Ýçindeki Buton Stilleri */
+.right-panel-actions {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.right-panel-actions button {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #1b2236;
+  border-radius: 10px;
+  background: #0f1424;
+  color: #cfd6ea;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.right-panel-actions button:hover {
+  background: #12182b;
+  border-color: #2a3454;
+  color: #e6e8ef;
+}
+
+/* Þablon Kullan butonu (Mor/Mavi Gradient) */
+.btn-template-use {
+  background: linear-gradient(135deg, #5b8cff, #7f56d9);
+  color: #fff;
+  border: none;
+}
+.btn-template-use:hover {
+  opacity: 0.9;
+  background: linear-gradient(135deg, #5b8cff, #7f56d9); /* Hover'da da gradient kalsýn */
+  color: #fff;
+  border: none;
+}
+
+/* Kaydet Butonu (Alttaki Büyük Buton) */
+.btn-save {
+  width: 100%;
+  padding: 14px 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #5b8cff, #7f56d9);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  margin-top: 20px;
+}
+.btn-save:hover {
+  opacity: 0.9;
+}
+
+/* Sol Taraftaki Fatura Önizlemesi Ýçin Konteyner */
+.invoice-preview-container {
+  min-height: 700px; /* Görünümü doldurmasý için */
+  background: #0c1222; /* Koyu arkaplan */
+  border: 1px solid #1b2236;
+  border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start; /* Fatura üstte baþlasýn */
+  padding: 20px;
+  overflow: auto;
+}
+
+/* Sol Panel: Bilgi Çýktýlarý (Fatura altýndaki kutucuk) */
+.output-info-panel {
+  background: #0f1424;
+  border: 1px solid #1b2236;
+  border-radius: 14px;
+  padding: 16px;
+}
+.output-info-panel h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #a4adc0;
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+.output-info-panel .value-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: #e6e8ef;
+  margin-bottom: 16px;
+  display: block;
+}
+.output-info-panel .total-value {
+    color: #5b8cff;
+    font-size: 24px;
+    margin-bottom: 0;
+    margin-top: 10px;
+}
+
+/* Sað Paneldeki Kontrol Listesi Stilleri */
+.options-checkboxes {
+    display: grid;
+    gap: 10px;
+    padding-left: 0;
+    list-style: none;
+    margin: 0;
+}
+.options-checkboxes label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    color: #cfd6ea;
+}
+.options-checkboxes input[type="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #2a3454;
+    border-radius: 6px;
+    background: #0c1222;
+    cursor: pointer;
+    position: relative;
+}
+.options-checkboxes input[type="checkbox"]:checked {
+    background: linear-gradient(135deg, #5b8cff, #7f56d9);
+    border-color: #5b8cff;
+}
+.options-checkboxes input[type="checkbox"]:checked::after {
+    content: '?';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    color: #fff;
+}
+
+
+
+
+
+
+
+/* Manuel Seçim Sayfasýna Özgü Stiller */
+
+/* Sað Panel Kategori Listesi Stilleri */
+.category-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.category-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #cfd6ea;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+.category-list li:hover {
+  background: #0c1222;
+}
+.category-list li svg {
+  color: #5b8cff; /* Üçgen icon rengi */
+}
+.category-list li.add-new {
+  color: #5b8cff;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+/* Sað Paneldeki Buton Stilleri */
+.btn-back-home {
+  background: #0f1424;
+  border: 1px solid #1b2236;
+  color: #cfd6ea;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-weight: 600;
+  width: 100%;
+  cursor: pointer;
+}
+.btn-back-home:hover {
+  background: #12182b;
+  border-color: #2a3454;
+}
+
+/* Þablon Adý Giriþi */
+.template-name-input {
+  background: #0c1222;
+  border: 1px solid #2a3454;
+  color: #e6e8ef;
+  border-radius: 10px;
+  padding: 10px 14px;
+  width: 100%;
+  margin-top: 10px;
+  box-sizing: border-box;
+}
+
+/* Fatura Önizlemesi Konteyneri (Manuel Seçim) */
+.manuel-preview-container {
+  min-height: 700px;
+  background: #0c1222;
+  border: 1px solid #1b2236;
+  border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  overflow: auto;
+  position: relative; /* Üzerine overlay koymak için */
+}
+
+/* Kaydet Butonu (Manuel Seçim) */
+.btn-save-manuel {
+  width: 100%;
+  padding: 14px 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #5b8cff, #7f56d9);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  margin-top: -10% !important;
+  height: 60%;
+  
+}
+.btn-save-manuel:hover {
+  opacity: 0.9;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* Genel Konteyner */
+.outputs-container {
+  padding: 24px 32px;
+}
+
+/* Filtre Butonlarý */
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+  background-color: var(--panel);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.btn-filter {
+  background-color: transparent;
+  border: none;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-filter:hover {
+  background-color: #1b2236;
+  color: var(--text);
+}
+
+/* Aktif olan filtre butonu */
+.btn-filter.active {
+  background-color: var(--bg);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Tabloyu içeren kart */
+.table-card {
+  margin-top: 24px;
+  padding: 0;
+  overflow: hidden; /* Kenarlýklarý ve border-radius'u korumak için */
+}
+
+/* Tablonun mobil cihazlarda taþmasýný engellemek için */
+.table-container {
+  overflow-x: auto; /* Yatayda kaydýrma çubuðu ekle */
+}
+
+/* Tablonun kendisi */
+.outputs-table {
+  width: 100%;
+  border-collapse: collapse; /* Çizgileri birleþtir */
+  min-width: 600px; /* Yatay kaydýrmanýn ne zaman baþlayacaðýný belirler */
+}
+
+/* Tablo Baþlýk (thead) ve Hücreleri (th) */
+.outputs-table thead {
+  background-color: #111727;
+}
+
+.outputs-table th {
+  padding: 14px 18px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Tablo Ýçeriði (tbody) ve Hücreleri (td) */
+.outputs-table td {
+  padding: 14px 18px;
+  font-size: 15px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Son satýrýn altýndaki çizgiyi kaldýr */
+.outputs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Dosya Adý Sütunu */
+.file-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-name svg {
+  color: var(--muted);
+  flex-shrink: 0; /* Ýkonun küçülmesini engelle */
+}
+
+/* Tür Etiketleri (Fatura, Fiþ vb.) */
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tag-invoice {
+  background-color: rgba(91, 140, 255, 0.1); /* --brand */
+  color: #89aeff;
+}
+
+.tag-receipt {
+  background-color: rgba(34, 197, 94, 0.1); /* --success */
+  color: #4ee082;
+}
+
+/* Ýþlemler Butonu */
+.action-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 6px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn:hover {
+  background-color: var(--line);
+  color: var(--text);
+}
+/* --- Çýktýlarým Sayfasý Revize Edilmiþ Stiller --- */
+
+/* Týklanabilir Tablo Satýrlarý */
+.outputs-table tbody tr.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.outputs-table tbody tr.clickable-row:hover {
+  background-color: #131a2e; /* Vurgu rengi */
+}
+
+/* Tablo Hücreleri Ýçin Yeni Stiller */
+.outputs-table td {
+  color: var(--muted);
+}
+
+/* Fiþ no ve Tutar sütunlarý için daha belirgin renk */
+.outputs-table td:first-child,
+.outputs-table td:nth-child(4) {
+  color: var(--text);
+  font-weight: 500;
+}
+
+
+/* Sayfa Altý Aksiyon Butonlarý */
+.page-actions {
+  display: flex;
+  justify-content: flex-end; /* Butonlarý saða hizala */
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.page-actions .btn,
+.page-actions .btn-outline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+
+
+
+
+
+/* --- Kontrol Paneli Stilleri --- */
+.panel-container {
+  padding: 16px;
+}
+
+.panel-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 24px 0;
+}
+
+/* Ýstatistik Kartlarý */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.card-icon svg {
+  width: 28px;
+  height: 28px;
+  color: #fff;
+}
+
+/* Ýkon Renkleri */
+.icon-blue { background-color: rgba(91, 140, 255, 0.2); }
+.icon-green { background-color: rgba(34, 197, 94, 0.2); }
+.icon-purple { background-color: rgba(127, 86, 217, 0.2); }
+.icon-yellow { background-color: rgba(234, 179, 8, 0.2); }
+
+.stat-title {
+  font-size: 14px;
+  color: var(--muted);
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.stat-change {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+}
+.stat-change.increase { color: var(--success); }
+
+/* Grafik ve Aktiviteler */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.chart-panel, .activity-panel {
+  padding: 0;
+}
+
+.chart-placeholder {
+  padding: 20px;
+  height: 300px;
+}
+
+/* Son Aktiviteler Listesi */
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 20px 20px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.activity-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.activity-text {
+  flex-grow: 1;
+}
+.activity-text strong, .activity-text span {
+  display: block;
+}
+.activity-text strong {
+  font-weight: 500;
+  color: var(--text);
+}
+.activity-text span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.activity-time {
+  font-size: 13px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* Responsive Düzenlemeler */
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .stat-card {
+    padding: 16px;
+  }
+  .panel-container {
+    padding: 8px;
+  }
+}
+
+
+  </style>
+</head>
+  <body class="page">
+    <!-- Left Sidebar -->
+    <nav class="sidebar">
+      <div>
+          <h2 style="
+            background: linear-gradient(135deg, #5b8cff, #7f56d9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding-left: 30px;
+            font-size: 26px;
+            ">
+            NeuroSync OCR
+          </h2>
+      </div>
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="#" class="nav-link active" data-section="anasayfa">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Anasayfa
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="ciktilarim.html" class="nav-link" data-section="ciktilarim">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg>
+            Çýktýlarým
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="manuel">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z"/></svg>
+            Manuel Seçim
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="dosyalarim">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg>
+            Dosyalarým
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="kontrol">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>
+            Kontrol Paneli
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/></svg>
+            <span>Çýkýþ Yap</span>
+          </a>
+        </li>
+       
+      </ul>
+    </nav>
+
+    <!-- Right Content Area -->
+    <main class="content">
+      <!-- Anasayfa Section -->
+      <section id="anasayfa" class="content-section active">
+        <div class="ana-grid">
+      <!-- Left: Dropzone -->
+      <section class="panel">
+        <div class="panel-b">
+          <div class="dropzone" id="dz">
+            <input id="dzFile" type="file" accept="image/*,application/pdf" style="display:none">
+            <div class="dz-inner" id="dzInstructions">
+              <div class="dz-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="88" height="88" fill="#4895ff" xmlns="http://www.w3.org/2000/svg"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-4-4h-4z"/></svg>
+              </div>
+              <div class="dz-title">Dosya Yükle</div>
+              <div class="dz-title" style="font-size:22px">(Sürükle Býrak)</div>
+              <div class="dz-sub">*PDF, *PNG, *JPG ve diðer formatlar</div>
+              <div class="dz-actions">
+                <button class="btn-ghost">Dosyalarýma Git</button>
+                <button class="btn-ghost">Geçmiþ</button>
+              </div>
+            </div>
+            <div class="dz-preview-list empty" id="dzPreviewList" aria-live="polite">
+              <p class="dz-preview-empty">Henüz bir dosya seçilmedi. Dosya seçin veya buraya býrakýn.</p>
+            </div>
+            <div class="dz-viewer" id="dzViewer" aria-live="polite"></div>
+            <div class="dz-zoom-controls hidden" id="dzZoomControls">
+              <button type="button" class="btn-icon" id="dzZoomOut" aria-label="Uzaklastir">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 14 15.5l.27.28v.79l4.25 4.25a1 1 0 0 0 1.41-1.41L15.5 14zm-5 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"></path><rect x="7" y="10.75" width="6" height="1.5" rx=".75"></rect></svg>
+              </button>
+              <button type="button" class="btn-icon" id="dzZoomIn" aria-label="Yakinlastir">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 14 15.5l.27.28v.79l4.25 4.25a1 1 0 0 0 1.41-1.41L15.5 14zm-5 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"></path><path d="M12 8.5a.75.75 0 0 0-1.5 0V10H8.5a.75.75 0 0 0 0 1.5H10.5v1.5a.75.75 0 0 0 1.5 0V11.5h1.5a.75.75 0 0 0 0-1.5H12z"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Middle: Categories -->
+      <section class="panel">
+        <div class="panel-h">Oluþturulacak Kategorileri Seç</div>
+        <div class="panel-b">
+          <div class="toolbar">
+            <input id="addCatInput" type="text" placeholder="Yeni kategori" style="flex:1;min-width:0;background:#0c1222;border:1px solid #2a3454;color:#e6e8ef;border-radius:10px;padding:8px 10px">
+            <button class="btn-mini" id="addCat">+ Ekle</button>
+          </div>
+          <div class="checklist" id="cl">
+            <div class="row">
+              <label><input type="checkbox" checked> Þirket/Müþteri Adý</label>
+              <button type="button" class="row-delete" aria-label="Kategoriyi sil">×</button>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" checked> Tarih</label>
+              <button type="button" class="row-delete" aria-label="Kategoriyi sil">×</button>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" checked> Fatura No</label>
+              <button type="button" class="row-delete" aria-label="Kategoriyi sil">×</button>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" checked> Toplam</label>
+              <button type="button" class="row-delete" aria-label="Kategoriyi sil">×</button>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" checked> Vergiler</label>
+              <button type="button" class="row-delete" aria-label="Kategoriyi sil">×</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Options -->
+      <aside class="options">
+        <div class="opt-card template">
+          <div class="t-title">Bu bir þablon</div>
+          <label class="switch">
+            <input type="checkbox" id="isTemplate">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="opt-card">
+          <div class="seg-title">Þablon türü</div>
+          <div class="seg-group" id="tplGroup">
+            <label class="seg-item">
+              <span class="seg-main">
+                <input type="radio" name="tplType" value="fis" checked>
+                <i class="dot"></i>
+                <span class="seg-text">Fiþ</span>
+              </span>
+              <button type="button" class="seg-delete" aria-label="Þablonu sil">×</button>
+            </label>
+            <label class="seg-item">
+              <span class="seg-main">
+                <input type="radio" name="tplType" value="fatura">
+                <i class="dot"></i>
+                <span class="seg-text">Fatura</span>
+              </span>
+              <button type="button" class="seg-delete" aria-label="Þablonu sil">×</button>
+            </label>
+          </div>
+          <p class="seg-warning">Þablon oluþturmak için Manuel Seçim sekmesinden yüklenen referans dosya ile þablon oluþturmalýsýnýz.</p>
+        </div>
+
+        <button class="btn-mini">API Deðiþtir</button>
+      </aside>
+        </div>
+
+        <!-- Bottom: Template + Progress -->
+        <section class="panel" style="margin-top:16px">
+          <div class="panel-h">Þablon Oluþtur</div>
+          <div class="panel-b">
+            <p style="color:#a4adc0;margin:0 0 10px">*Yüklenen faturalar üzerinde, her bir þablon için gerekli bilgiler kutucuklarla iþaretlenerek belirtilir.</p>
+            <div class="progress">
+              <div class="label">Taranýyor...</div>
+              <div class="bar"><span id="prog"></span></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Çýktýlarým Section -->
+      <section id="ciktilarim" class="content-section ">
+        <div class="detail-grid">
+          
+          <div>
+              <div class="invoice-preview-container">
+                  <img src="bill.png" id="invoice-image"
+                       alt="Fatura Görüntüsü" 
+                       style="width: 100%; max-width: 600px; height: auto; border-radius: 8px; border: 1px solid #2a3454; opacity: 0.8;">
+              </div>
+              
+              <div class="output-info-panel" style="margin-top: 20px;">
+                  <div style="display:flex; justify-content: space-between; gap: 20px;">
+                      <div>
+                          <h3>Þirket/Müþteri Adý</h3>
+                          <span class="value-text">Kayalý Þirketler Grubu</span>
+                      </div>
+                      <div>
+                          <h3>Tarih</h3>
+                          <span class="value-text">3 Temmuz 2030</span>
+                      </div>
+                  </div>
+                  <div style="display:flex; justify-content: space-between; gap: 20px;">
+                      <div>
+                          <h3>Fatura No</h3>
+                          <span class="value-text">002</span>
+                      </div>
+                      <div>
+                          <h3>Toplam</h3>
+                          <span class="value-text total-value">5.200,00 TL</span>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+          <aside class="options">
+            
+            <div class="right-panel-actions">
+              <button>Tekrar Tara</button>
+              <button>API Deðiþtir</button>
+              <button>Manuel Seçim</button>
+              <button class="btn-template-use">Þablon Kullan</button>
+            </div>
+            
+            <div class="output-panel">
+              <div class="panel-b">
+                  <ul class="options-checkboxes">
+                      <li><label><input type="checkbox" checked> Faturayý Adlandýr: Malzeme Faturasý 1</label></li>
+                      <li><label><input type="checkbox"> Dosyalarýma kaydet</label></li>
+                      <li style="margin-top: 15px;"><label><input type="checkbox"> Malzeme Faturalarý Genel</label></li>
+                      <li><label><input type="checkbox"> Hizmet Faturalarý Genel</label></li>
+                      <li style="margin-top: 15px; font-weight: 700; color: #5b8cff;"><label>+ Ekle</label></li>
+                  </ul>
+              </div>
+            </div>
+            
+            <div style="margin-top: 20px; display: grid; gap: 10px;">
+              <button class="btn-secondary">JSON Olarak Kaydet</button>
+              <button class="btn-save">Kaydet</button>
+            </div>
+
+            <p style="color:#a4adc0; margin-top: 15px; font-size: 12px; text-align: center;">
+              *Daha fazla kategori eklemek için "Manuel Seçim" ekranýna ilerleyiniz veya þablon kullanýnýz.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Manuel Seçim Section -->
+      <section id="manuel" class="content-section">
+        <div class="detail-grid">
+    
+            <div>
+                <div class="manuel-preview-container">
+                    <img src="bill.png"
+                         alt="Fatura Görüntüsü - Manuel Seçim"
+                         style="width: 100%; max-width: 600px; height: auto; border-radius: 8px; opacity: 0.8;">
+    
+                    </div>
+                
+                <div style="margin-top: 20px; display: flex; justify-content: space-between;">
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-ghost">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5L20.49 19l-5-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM12 10h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>
+                        </button>
+                        <button class="btn-ghost">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5L20.49 19l-5-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+    
+            <aside class="options">
+                
+                <div class="panel">
+                    <div class="panel-h">Kategoriler</div>
+                    <div class="panel-b">
+                        <ul class="category-list">
+                            <li>
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                                Þirket/Müþteri Adý
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                                Hizmetler
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                                Adet
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                                Toplam
+                            </li>
+                            <li class="add-new">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                Ekle
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+    
+                <div class="opt-card" style="height: 80%;">
+                    <ul class="options-checkboxes">
+                        <li><label><input type="checkbox"> Farklý þablon üzerine kaydet</label></li>
+                        <li><label><input type="checkbox"> Yeni oluþtur</label></li>
+                    </ul>
+                    <div class="seg-title" style="margin-top: 15px;">Þablon Ýsmi</div>
+                    <input type="text" value="Malzeme Faturasý" class="template-name-input">
+                </div>
+    
+                <button class="btn-save-manuel">Kaydet</button>
+            </aside>
+        </div>
+    </section>
+
+      <!-- Dosyalarým Section -->
+      <section id="dosyalarim" class="content-section">
+        <div class="outputs-container">
+
+          <div class="content-header">
+            <h1>Çýktýlarým</h1>
+            <div class="filter-buttons">
+              <button class="btn btn-sm btn-filter active" data-filter="tumu">Tümü</button>
+              <button class="btn btn-sm btn-filter" data-filter="fatura">Faturalar</button>
+              <button class="btn btn-sm btn-filter" data-filter="fis">Fiþler</button>
+            </div>
+          </div>
+        
+          <div class="card table-card">
+            <div class="table-container">
+              <table class="outputs-table">
+                <thead>
+                  <tr>
+                    <th>Fiþ No</th>
+                    <th>Tür</th>
+                    <th>Açýklama</th>
+                    <th>Tutar</th>
+                    <th>Tarih/Saat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="clickable-row" data-id="1" data-type="fatura">
+                    <td>INV-00123</td>
+                    <td><span class="tag tag-invoice">Fatura</span></td>
+                    <td>Örnek Market A.Þ. - Ofis Malzemeleri</td>
+                    <td>?150.75</td>
+                    <td>24.10.2023 14:30</td>
+                  </tr>
+                  <tr class="clickable-row" data-id="2" data-type="fis">
+                    <td>FS-00456</td>
+                    <td><span class="tag tag-receipt">Fiþ</span></td>
+                    <td>Restoran Yemeði - Müþteri Toplantýsý</td>
+                    <td>?85.00</td>
+                    <td>22.10.2023 19:55</td>
+                  </tr>
+                  <tr class="clickable-row" data-id="3" data-type="fatura">
+                    <td>INV-00124</td>
+                    <td><span class="tag tag-invoice">Fatura</span></td>
+                    <td>Teknoloji Maðazasý - Ekipman Alýmý</td>
+                    <td>?2,450.00</td>
+                    <td>21.10.2023 11:15</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        
+          <div class="page-actions">
+            <button class="btn btn-outline">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              <span>Excel Olarak Kaydet</span>
+            </button>
+            <button class="btn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect x="4" y="12" width="16" height="8" rx="2"></rect><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="M12 12v.01"></path></svg>
+              <span>RPA Ýle Þirket Sistemine Aktar</span>
+            </button>
+          </div>
+        
+        </div>
+      </section>
+
+      <!-- Kontrol Paneli Section -->
+      <section id="kontrol" class="content-section">
+        <div class="panel-container">
+          
+          <h1 class="panel-title">Kontrol Paneli</h1>
+      
+          <div class="stats-grid">
+            <div class="card stat-card">
+              <div class="card-icon icon-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-title">Toplam Çýktý</span>
+                <p class="stat-value">1,245</p>
+                <p class="stat-change increase">+15% vs geçen ay</p>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <div class="card-icon icon-green">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19,20H5V4H7V2H17V4H19M17,8H7V18H17M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10Z" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-title">Taranan Sayfa</span>
+                <p class="stat-value">8,912</p>
+                <p class="stat-change increase">+8% vs geçen ay</p>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <div class="card-icon icon-purple">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.71 3.29C21.32 2.9 20.69 2.9 20.3 3.29L19 4.59L14.76 0.35C14.37 -0.04 13.74 -0.04 13.35 0.35L2.35 11.35C1.96 11.74 1.96 12.37 2.35 12.76L11.24 21.65C11.63 22.04 12.26 22.04 12.65 21.65L21.71 12.6C22.1 12.21 22.1 11.58 21.71 11.2L12.76 2.24L16.41 5.9L17.83 4.5L12 10.33L3.76 2L13.35 11.59L21.71 3.29Z" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-title">Oluþturulan Þablon</span>
+                <p class="stat-value">42</p>
+                <p class="stat-change increase">+4 vs geçen ay</p>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <div class="card-icon icon-yellow">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-title">Kullanýcýlar</span>
+                <p class="stat-value">12</p>
+                <p class="stat-change increase">+2 vs geçen ay</p>
+              </div>
+            </div>
+          </div>
+      
+          <div class="dashboard-grid">
+            <div class="card chart-panel">
+              <h3 class="card-title">Kullaným Grafiði</h3>
+              <div class="chart-placeholder">
+                <svg width="100%" height="100%" viewBox="0 0 300 150" preserveAspectRatio="none">
+                  <polyline fill="none" stroke="#5b8cff" stroke-width="2" points="10,120 60,80 110,100 160,60 210,75 260,40 290,50" />
+                  <line stroke="#2a3454" stroke-width="1" stroke-dasharray="2,2" x1="10" y1="130" x2="290" y2="130" />
+                  <line stroke="#2a3454" stroke-width="1" stroke-dasharray="2,2" x1="10" y1="90" x2="290" y2="90" />
+                  <line stroke="#2a3454" stroke-width="1" stroke-dasharray="2,2" x1="10" y1="50" x2="290" y2="50" />
+                </svg>
+              </div>
+            </div>
+      
+            <div class="card activity-panel">
+              <h3 class="card-title">Son Aktiviteler</h3>
+              <ul class="activity-list">
+                <li class="activity-item">
+                  <div class="activity-icon icon-green"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13,9V3.5L18.5,9M6,2C4.89,2 4,2.89 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6Z" /></svg></div>
+                  <div class="activity-text">
+                    <strong>yeni fatura eklendi</strong>
+                    <span>market-faturasi.pdf</span>
+                  </div>
+                  <time class="activity-time">5dk önce</time>
+                </li>
+                <li class="activity-item">
+                  <div class="activity-icon icon-purple"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z" /></svg></div>
+                  <div class="activity-text">
+                    <strong>þablon oluþturuldu</strong>
+                    <span>Konaklama Faturasý</span>
+                  </div>
+                  <time class="activity-time">2 saat önce</time>
+                </li>
+                <li class="activity-item">
+                  <div class="activity-icon icon-yellow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" /></svg></div>
+                  <div class="activity-text">
+                    <strong>yeni kullanýcý katýldý</strong>
+                    <span>celal.acar@mail.com</span>
+                  </div>
+                  <time class="activity-time">1 gün önce</time>
+                </li>
+              </ul>
+            </div>
+          </div>
+      
+        </div>
+      </section>
+    </main>
+
+  <script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+//==================================================================
+// 1. ANA NAVÝGASYON MANTIÐI (TÜM SAYFALAR ÝÇÝN)
+//==================================================================
+const navLinks = document.querySelectorAll('.nav-link');
+const contentSections = document.querySelectorAll('.content-section');
+
+navLinks.forEach(link => {
+  link.addEventListener('click', function (event) {
+    const sectionId = this.getAttribute('data-section');
+
+    // Eðer linkin bir "data-section" özelliði yoksa (örn: Çýkýþ Yap linki),
+    // koda hiç dokunma, linkin normal çalýþmasýna izin ver.
+    if (!sectionId) {
+      return;
+    }
+
+    // "data-section" varsa, bu bir sayfa içi link demektir.
+    // Normal davranýþýný engelle ve içeriði kendimiz deðiþtirelim.
+    event.preventDefault();
+
+    // Tüm linklerden ve içeriklerden "active" sýnýfýný kaldýr
+    navLinks.forEach(nav => nav.classList.remove('active'));
+    contentSections.forEach(section => section.classList.remove('active'));
+
+    // Sadece týklanan linke ve ilgili bölüme "active" sýnýfýný ekle
+    this.classList.add('active');
+    const activeSection = document.getElementById(sectionId);
+    if (activeSection) {
+      activeSection.classList.add('active');
+    }
+  });
+});
+
+
+//==================================================================
+// 2. BÖLÜMLERE ÖZEL KODLAR
+//==================================================================
+
+// ----------------------------------------------------
+// A) ANASAYFA BÖLÜMÜ KODLARI
+// ----------------------------------------------------
+const dz = document.getElementById('dz');
+const dzFile = document.getElementById('dzFile');
+const dzPreviewList = document.getElementById('dzPreviewList');
+const dzInstructions = document.getElementById('dzInstructions');
+const dzViewer = document.getElementById('dzViewer');
+const dzZoomControls = document.getElementById('dzZoomControls');
+const dzZoomOut = document.getElementById('dzZoomOut');
+const dzZoomIn = document.getElementById('dzZoomIn');
+let currentFileMeta = null;
+let viewerContentNode = null;
+let viewerZoom = 1;
+const VIEWER_ZOOM_MIN = 0.5;
+const VIEWER_ZOOM_MAX = 3;
+const VIEWER_ZOOM_STEP = 0.2;
+
+if (dz) {
+  dz.addEventListener('click', (event) => {
+    const blocked = event.target && (event.target.closest('.dz-preview-list') || event.target.closest('.dz-preview-actions') || event.target.closest('.dz-viewer'));
+    if (blocked) {
+      return;
+    }
+    if (dzFile) {
+      dzFile.click();
+    }
+  });
+  ['dragenter', 'dragover'].forEach(evn => dz.addEventListener(evn, e => {
+    e.preventDefault();
+    dz.style.borderColor = '#2a3a7a';
+  }));
+  ['dragleave', 'drop'].forEach(evn => dz.addEventListener(evn, e => {
+    e.preventDefault();
+    dz.style.borderColor = '#2a3454';
+  }));
+
+  dz.addEventListener('drop', handleDrop);
+  if (dzPreviewList) {
+    ['dragenter', 'dragover'].forEach(evn => dzPreviewList.addEventListener(evn, e => {
+      e.preventDefault();
+      dz.style.borderColor = '#2a3a7a';
+    }));
+    ['dragleave', 'drop'].forEach(evn => dzPreviewList.addEventListener(evn, e => {
+      e.preventDefault();
+      dz.style.borderColor = '#2a3454';
+    }));
+    dzPreviewList.addEventListener('drop', handleDrop);
+  }
+  if (dzFile) {
+    dzFile.addEventListener('change', handleFileSelect);
+  }
+  loadExistingUploads();
+  updatePreviewState();
+}
+
+function toggleZoomControls(visible) {
+  if (!dzZoomControls) {
+    return;
+  }
+  dzZoomControls.classList.toggle('hidden', !visible);
+  if (!visible) {
+    viewerZoom = 1;
+  }
+  updateZoomButtons();
+}
+
+function updateZoomButtons() {
+  if (!dzZoomControls) {
+    return;
+  }
+  const disable = !viewerContentNode || dzZoomControls.classList.contains('hidden');
+  if (dzZoomOut) {
+    dzZoomOut.disabled = disable || viewerZoom <= VIEWER_ZOOM_MIN + 0.01;
+  }
+  if (dzZoomIn) {
+    dzZoomIn.disabled = disable || viewerZoom >= VIEWER_ZOOM_MAX - 0.01;
+  }
+}
+
+function applyViewerZoom() {
+  if (!viewerContentNode) {
+    return;
+  }
+  viewerContentNode.style.transform = `scale(${viewerZoom})`;
+}
+
+function setViewerZoom(scale) {
+  viewerZoom = Math.min(VIEWER_ZOOM_MAX, Math.max(VIEWER_ZOOM_MIN, scale));
+  applyViewerZoom();
+  updateZoomButtons();
+}
+
+if (dzZoomOut) {
+  dzZoomOut.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (!viewerContentNode) return;
+    setViewerZoom(viewerZoom - VIEWER_ZOOM_STEP);
+  });
+}
+if (dzZoomIn) {
+  dzZoomIn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (!viewerContentNode) return;
+    setViewerZoom(viewerZoom + VIEWER_ZOOM_STEP);
+  });
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const dt = e.dataTransfer;
+  const files = dt ? dt.files : null;
+  if (dz) {
+    dz.style.borderColor = '#2a3454';
+  }
+  handleFiles(files);
+}
+
+function handleFileSelect(e) {
+  const files = e.target.files;
+  handleFiles(files);
+}
+
+function handleFiles(files) {
+  const list = Array.from(files || []);
+  if (!list.length) {
+    return;
+  }
+  if (dzPreviewList && dzPreviewList.querySelector('.dz-preview-item')) {
+    alert('Su anda yalnizca bir dosya yukleyebilirsiniz. Lutfen once mevcut dosyayi silin.');
+    if (dzFile) {
+      dzFile.value = '';
+    }
+    return;
+  }
+  uploadFile(list[0]);
+}
+
+function formatBytes(bytes) {
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes <= 0) {
+    return '';
+  }
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let value = bytes;
+  let unitIndex = 0;
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024;
+    unitIndex += 1;
+  }
+  const decimals = value < 10 && unitIndex > 0 ? 1 : 0;
+  return `${value.toFixed(decimals)} ${units[unitIndex]}`;
+}
+
+function getPreviewGlyph(type, filename) {
+  const mime = (type || '').toLowerCase();
+  if (mime.startsWith('image/')) {
+    return 'IMG';
+  }
+  const lower = (filename || '').toLowerCase();
+  if (mime.includes('pdf') || lower.endsWith('.pdf')) {
+    return 'PDF';
+  }
+  if (lower.endsWith('.xls') || lower.endsWith('.xlsx') || mime.includes('sheet')) {
+    return 'XLS';
+  }
+  if (lower.endsWith('.csv')) {
+    return 'CSV';
+  }
+  return 'DOC';
+}
+
+function updatePreviewState() {
+  if (!dzPreviewList) {
+    return;
+  }
+  const hasItems = Boolean(dzPreviewList.querySelector('.dz-preview-item'));
+  dzPreviewList.classList.toggle('empty', !hasItems);
+  if (hasItems) {
+    dzInstructions?.classList.add('hidden');
+  } else if (!currentFileMeta) {
+    dzInstructions?.classList.remove('hidden');
+  }
+}
+
+function showFileInViewer(meta) {
+  if (!dzViewer) {
+    return;
+  }
+  const fileMeta = {
+    filename: meta.filename,
+    originalName: meta.originalName,
+    mimeType: meta.mimeType || meta.type || '',
+    type: meta.mimeType || meta.type || '',
+    url: meta.url || `/uploads/${meta.filename}`
+  };
+  currentFileMeta = fileMeta;
+  dzViewer.innerHTML = '';
+  dzViewer.classList.add('visible');
+  dzInstructions?.classList.add('hidden');
+  viewerZoom = 1;
+  viewerContentNode = document.createElement('div');
+  viewerContentNode.className = 'dz-viewer-content';
+  viewerContentNode.style.transform = 'scale(1)';
+  dzViewer.appendChild(viewerContentNode);
+
+  const mime = (fileMeta.mimeType || '').toLowerCase();
+  const fileUrl = fileMeta.url;
+  let canZoom = false;
+  if (mime.startsWith('image/')) {
+    const img = document.createElement('img');
+    img.src = fileUrl;
+    img.alt = fileMeta.originalName || fileMeta.filename || 'Yuklenen dosya';
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'contain';
+    viewerContentNode.appendChild(img);
+    canZoom = true;
+  } else if (mime === 'application/pdf' || fileUrl.toLowerCase().endsWith('.pdf')) {
+    const frame = document.createElement('iframe');
+    const hasHash = fileUrl.includes('#');
+    frame.src = hasHash ? `${fileUrl}&zoom=page-width` : `${fileUrl}#zoom=page-width`;
+    frame.style.width = '100%';
+    frame.style.height = '100%';
+    frame.style.minHeight = '640px';
+    frame.title = fileMeta.originalName || fileMeta.filename || 'PDF gorunumu';
+    viewerContentNode.appendChild(frame);
+    canZoom = true;
+  } else {
+    const fallback = document.createElement('div');
+    fallback.style.padding = '24px';
+    fallback.textContent = 'Bu dosya turu burada goruntulenemiyor. Lutfen indirerek acin.';
+    viewerContentNode.appendChild(fallback);
+  }
+  applyViewerZoom();
+  toggleZoomControls(canZoom);
+}
+
+function clearViewer() {
+  currentFileMeta = null;
+  viewerContentNode = null;
+  viewerZoom = 1;
+  toggleZoomControls(false);
+  if (dzViewer) {
+    dzViewer.innerHTML = '';
+    dzViewer.classList.remove('visible');
+  }
+  dzInstructions?.classList.remove('hidden');
+}
+
+function addFilePreview({ filename, originalName, size, type, uploadedAt, url, mimeType }, options = {}) {
+  if (!dzPreviewList || !filename) {
+    return;
+  }
+
+  Array.from(dzPreviewList.querySelectorAll('.dz-preview-item')).forEach(item => item.remove());
+
+  const normalizedUrl = url || `/uploads/${filename}`;
+  const normalizedType = mimeType || type || '';
+  const item = document.createElement('div');
+  item.className = 'dz-preview-item';
+  item.dataset.file = filename;
+
+  const thumb = document.createElement('div');
+  thumb.className = 'dz-preview-thumb';
+  thumb.textContent = getPreviewGlyph(normalizedType, filename);
+
+  const info = document.createElement('div');
+  info.className = 'dz-preview-info';
+
+  const nameEl = document.createElement('p');
+  nameEl.className = 'dz-preview-name';
+  const displayName = originalName || filename;
+  nameEl.textContent = displayName;
+  nameEl.title = displayName;
+
+  const metaEl = document.createElement('p');
+  metaEl.className = 'dz-preview-meta';
+  const metaParts = [];
+  const readableSize = formatBytes(size);
+  if (readableSize) {
+    metaParts.push(readableSize);
+  }
+  if (uploadedAt) {
+    const date = new Date(uploadedAt);
+    if (!Number.isNaN(date.getTime())) {
+      metaParts.push(date.toLocaleString('tr-TR'));
+    }
+  }
+  metaEl.textContent = metaParts.length ? metaParts.join(' | ') : 'Yukleme hazir';
+
+  info.appendChild(nameEl);
+  info.appendChild(metaEl);
+
+  const actions = document.createElement('div');
+  actions.className = 'dz-preview-actions';
+
+  const reloadButton = document.createElement('button');
+  reloadButton.type = 'button';
+  reloadButton.className = 'btn-mini';
+  reloadButton.textContent = 'Yeniden Yukle';
+  reloadButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    deleteFile(filename, { suppressAlert: true })
+      .catch(() => {})
+      .finally(() => {
+        window.location.reload();
+      });
+  });
+
+  actions.appendChild(reloadButton);
+
+  item.appendChild(thumb);
+  item.appendChild(info);
+  item.appendChild(actions);
+
+  item.addEventListener('click', (event) => event.stopPropagation());
+
+  dzPreviewList.appendChild(item);
+  if (options.autoShow) {
+    showFileInViewer({ filename, originalName, mimeType: normalizedType, url: normalizedUrl });
+  }
+  updatePreviewState();
+}
+
+async function loadExistingUploads() {
+  if (dzPreviewList) {
+    Array.from(dzPreviewList.querySelectorAll('.dz-preview-item')).forEach(item => item.remove());
+  }
+  clearViewer();
+  toggleZoomControls(false);
+  updatePreviewState();
+}
+
+function removeFilePreview(filename) {
+  if (!dzPreviewList) {
+    return;
+  }
+  Array.from(dzPreviewList.querySelectorAll('.dz-preview-item')).forEach(item => {
+    if (item.dataset.file === filename) {
+      item.remove();
+    }
+  });
+  updatePreviewState();
+}
+
+async function deleteFile(filename, options = {}) {
+  const { suppressAlert = false } = options;
+  if (!filename) {
+    return false;
+  }
+  const previousMeta = currentFileMeta;
+  const wasCurrent = previousMeta && previousMeta.filename === filename;
+  if (wasCurrent) {
+    clearViewer();
+  }
+  try {
+    const response = await fetch(`/uploads/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+    if (!response.ok) {
+      throw new Error('Delete failed');
+    }
+    removeFilePreview(filename);
+    if (dzFile) {
+      dzFile.value = '';
+    }
+    return true;
+  } catch (err) {
+    console.error('File delete error:', err);
+    if (wasCurrent && previousMeta && !suppressAlert) {
+      showFileInViewer(previousMeta);
+    }
+    if (!suppressAlert) {
+      alert('Dosya silinirken bir hata olustu.');
+    }
+    return false;
+  }
+}
+
+function uploadFile(file) {
+  const url = '/upload';
+  const formData = new FormData();
+  formData.append('dzFile', file);
+
+  fetch(url, {
+    method: 'POST',
+    body: formData
+  })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Upload failed with status ' + response.status);
+      }
+      return response.json();
+    })
+    .then(data => {
+      console.log('Upload successful', data);
+      addFilePreview({
+        filename: data.filename,
+        originalName: data.originalName || file.name,
+        size: data.size || file.size,
+        type: file.type,
+        uploadedAt: Date.now(),
+        mimeType: data.mimeType
+      }, { autoShow: true });
+      const invoiceImage = document.getElementById('invoice-image');
+      if (invoiceImage) {
+        invoiceImage.src = 'uploads/' + data.filename;
+      }
+      const prog = document.getElementById('prog');
+      if (prog) {
+        let w = 0;
+        const interval = setInterval(() => {
+          w = Math.min(w + 10, 100);
+          prog.style.width = w + '%';
+          if (w >= 100) {
+            clearInterval(interval);
+          }
+        }, 100);
+      }
+      if (dzFile) {
+        dzFile.value = '';
+      }
+    })
+    .catch(error => {
+      console.error('Upload error:', error);
+      alert('Dosya yuklenemedi. Lutfen tekrar deneyin.');
+    });
+}
+
+
+const cl = document.getElementById('cl');
+const add = document.getElementById('addCat');
+const addInput = document.getElementById('addCatInput');
+
+const attachCategoryRowHandlers = (row) => {
+  if (!row) return;
+  const deleteBtn = row.querySelector('.row-delete');
+  if (deleteBtn && !deleteBtn.dataset.bound) {
+    deleteBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      row.remove();
+    });
+    deleteBtn.dataset.bound = 'true';
+  }
+};
+
+const createCategoryRow = (labelText) => {
+  const row = document.createElement('div');
+  row.className = 'row';
+
+  const label = document.createElement('label');
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = true;
+  label.appendChild(checkbox);
+  label.append(document.createTextNode(` ${labelText}`));
+  row.appendChild(label);
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.type = 'button';
+  deleteBtn.className = 'row-delete';
+  deleteBtn.setAttribute('aria-label', 'Kategoriyi sil');
+  deleteBtn.textContent = '×';
+  row.appendChild(deleteBtn);
+
+  attachCategoryRowHandlers(row);
+  return row;
+};
+
+if (cl) {
+  Array.from(cl.querySelectorAll('.row')).forEach(attachCategoryRowHandlers);
+}
+
+if (add && cl && addInput) {
+  const addCategory = () => {
+    const value = addInput.value.trim();
+    if (!value) return;
+    const row = createCategoryRow(value);
+    cl.appendChild(row);
+    cl.scrollTop = cl.scrollHeight;
+    addInput.value = '';
+    addInput.focus();
+  };
+  add.addEventListener('click', addCategory);
+  addInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addCategory();
+    }
+  });
+}
+
+const prog = document.getElementById('prog');
+if (prog) {
+  // The progress bar is now handled by the file upload logic
+}
+
+// ----------------------------------------------------
+// B) MANUEL SEÇÝM BÖLÜMÜ KODLARI (BÜYÜTEÇ)
+// ----------------------------------------------------
+const manuelImageContainer = document.querySelector('#manuel .manuel-preview-container');
+const manuelImage = manuelImageContainer ? manuelImageContainer.querySelector('img') : null;
+const zoomInButton = document.querySelector('#manuel .btn-ghost svg[viewBox="0 0 24 24"] path[d^="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5L20.49 19l-5-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM12 10h-2v2H9v-2H7V9h2V7h1v2h2v1z"]')?.closest('.btn-ghost');
+const zoomOutButton = document.querySelector('#manuel .btn-ghost svg[viewBox="0 0 24 24"] path[d^="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5L20.49 19l-5-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"]')?.closest('.btn-ghost');
+
+if (manuelImage && zoomInButton && zoomOutButton) {
+  let zoomLevel = 1.0;
+  const zoomStep = 0.1;
+
+  const updateImageScale = () => {
+    zoomLevel = parseFloat(zoomLevel.toFixed(2));
+    manuelImage.style.transform = `scale(${zoomLevel})`;
+    manuelImage.style.transition = 'transform 0.15s ease-out';
+    if (zoomLevel > 1) {
+      manuelImageContainer.style.overflow = 'auto';
+      manuelImage.style.transformOrigin = 'top left';
+    } else {
+      manuelImageContainer.style.overflow = 'hidden';
+      manuelImage.style.transformOrigin = 'center';
+    }
+  };
+
+  zoomInButton.addEventListener('click', () => {
+    if (zoomLevel < 3.0) { zoomLevel += zoomStep; updateImageScale(); }
+  });
+  zoomOutButton.addEventListener('click', () => {
+    if (zoomLevel > 0.5) { zoomLevel -= zoomStep; updateImageScale(); }
+  });
+  updateImageScale();
+}
+
+// ----------------------------------------------------
+// C) DOSYALARIM BÖLÜMÜ KODLARI
+// ----------------------------------------------------
+// Filtre Butonlarý
+const filterButtons = document.querySelectorAll('#dosyalarim .btn-filter');
+const tableRows = document.querySelectorAll('#dosyalarim .outputs-table tbody tr');
+
+filterButtons.forEach(button => {
+  button.addEventListener('click', function () {
+    filterButtons.forEach(btn => btn.classList.remove('active'));
+    this.classList.add('active');
+    const filter = this.getAttribute('data-filter');
+    tableRows.forEach(row => {
+      const rowType = row.getAttribute('data-type');
+      row.style.display = (filter === 'tumu' || filter === rowType) ? '' : 'none';
+    });
+  });
+});
+
+// Týklanabilir Satýrlar
+const clickableRows = document.querySelectorAll('#dosyalarim .clickable-row');
+clickableRows.forEach(row => {
+  row.addEventListener('click', function () {
+    const dataId = this.getAttribute('data-id');
+    console.log(`Satýr týklandý! ID: ${dataId}. Detay bölümü ('ciktilarim') gösteriliyor.`);
+    // "Çýktýlarým" detay bölümüne geçmek için o bölümün linkine týkla
+    document.querySelector('.nav-link[data-section="ciktilarim"]').click();
+  });
+});
+
+});
+
+  </script>
+</body>
+</html>
+
+<!-- //     // Dashboard navigation
+//     const navLinks = document.querySelectorAll('.nav-link');
+//     const sections = document.querySelectorAll('.content-section');
+    
+//     navLinks.forEach(link => {
+//       link.addEventListener('click', (e) => {
+//         e.preventDefault();
+        
+//         // Remove active class from all links and sections
+//         navLinks.forEach(l => l.classList.remove('active'));
+//         sections.forEach(s => s.classList.remove('active'));
+        
+//         // Add active class to clicked link and corresponding section
+//         link.classList.add('active');
+//         const targetSection = document.getElementById(link.dataset.section);
+//         if (targetSection) {
+//           targetSection.classList.add('active');
+//         }
+//       });
+//     });
+
+//     // Original interactions for anasayfa section
+//     const dz = document.getElementById('dz');
+//     if (dz){
+//       const dzFile = document.getElementById('dzFile');
+//       dz.addEventListener('click',()=> dzFile && dzFile.click());
+//       ['dragenter','dragover'].forEach(evn=>dz.addEventListener(evn,e=>{e.preventDefault();dz.style.borderColor='#2a3a7a'}));
+//       ;['dragleave','drop'].forEach(evn=>dz.addEventListener(evn,e=>{e.preventDefault();dz.style.borderColor='#2a3454'}));
+//     }
+//     const cl = document.getElementById('cl');
+//     const add = document.getElementById('addCat');
+//     const addInput = document.getElementById('addCatInput');
+//     if (add && cl){
+//       const addCategory = () => {
+//         const value = (addInput && addInput.value || '').trim();
+//         if (!value) return;
+//         const label=document.createElement('label');
+//         label.className='row';
+//         label.innerHTML='<input type="checkbox"> '+value;
+//         cl.appendChild(label);
+//         cl.scrollTop=cl.scrollHeight;
+//         if (addInput) addInput.value='';
+//       };
+//       add.addEventListener('click', addCategory);
+//       if (addInput) addInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); addCategory(); } });
+//     }
+//     // Fake progress animation
+//     const prog = document.getElementById('prog');
+//     if (prog){
+//       let w=24; setInterval(()=>{w=(w+3)%100; prog.style.width=w+'%';},800);
+//     }
+
+
+
+// //büyüteç kodlarý
+    
+
+// // Butonlarý ve resmi yakalama
+// // .btn-ghost elemanlarýný bulup index'lerine göre atama yapýyoruz:
+// const zoomButtonsContainer = document.querySelector('.manuel-preview-container').nextElementSibling.querySelector('div:first-child');
+
+// const zoomInButton = zoomButtonsContainer ? zoomButtonsContainer.children[0] : null; // Artý (+) Büyüteç
+// const zoomOutButton = zoomButtonsContainer ? zoomButtonsContainer.children[1] : null; // Eksi (-) Büyüteç
+
+// const imageContainer = document.querySelector('.manuel-preview-container');
+// const image = imageContainer ? imageContainer.querySelector('img') : null;
+
+// let zoomLevel = 1.0; // Baþlangýç zoom seviyesi (%100)
+// const zoomStep = 0.1; // Her týklamada deðiþecek adým
+
+// // Görüntüyü ölçeklendiren ve stilleri güncelleyen fonksiyon
+// function updateImageScale() {
+//     if (image) {
+//         // Zoom seviyesini 2 ondalýk basamakta sýnýrlayalým
+//         zoomLevel = parseFloat(zoomLevel.toFixed(2)); 
+
+//         // CSS transform özelliði ile zoom seviyesini uygula
+//         image.style.transform = `scale(${zoomLevel})`;
+//         image.style.transition = 'transform 0.15s ease-out';
+        
+//         // Görüntü container'ýnýn da kaydýrma çubuklarý çýksýn diye
+//         if (zoomLevel > 1) {
+//             imageContainer.style.overflow = 'scroll';
+//             image.style.transformOrigin = 'top left'; // Yakýnlaþtýrmayý sol üst köþeden baþlat
+//         } else {
+//             imageContainer.style.overflow = 'hidden'; // Normalde kaydýrmayý gizle
+//             image.style.transformOrigin = 'center'; 
+//         }
+//     }
+// }
+
+// // Artý butonuna (Zoom In) týklama dinleyicisi
+// if (zoomInButton) {
+//     zoomInButton.addEventListener('click', () => {
+//         if (zoomLevel < 3.0) { // Maksimum %300 zoom
+//             zoomLevel += zoomStep;
+//             updateImageScale();
+//         }
+//     });
+// }
+
+// // Eksi butonuna (Zoom Out) týklama dinleyicisi
+// if (zoomOutButton) {
+//     zoomOutButton.addEventListener('click', () => {
+//         if (zoomLevel > 0.5) { // Minimum %50 zoom
+//             zoomLevel -= zoomStep;
+//             updateImageScale();
+//         }
+//     });
+// }
+
+// // Sayfa yüklendiðinde bir kere çalýþtýrarak baþlangýç stillerini ayarla
+// updateImageScale();
+
+// //dosyalarým kýsmýný javascript kodu
+// // Bu fonksiyon, bir içerik yüklendikten sonra çalýþarak
+// // o içeriðe özel event listener'larý (olay dinleyicileri) baþlatýr.
+// function initializePageSpecificScripts() {
+  
+//   // --- Týklanabilir Tablo Satýrlarý ---
+//   const clickableRows = document.querySelectorAll('.clickable-row');
+//   clickableRows.forEach(row => {
+//     row.addEventListener('click', function() {
+//       const dataId = this.getAttribute('data-id');
+//       console.log(`Satýr týklandý! ID: ${dataId}. Detay sayfasýna yönlendiriliyor...`);
+      
+//       // Daha önce yazdýðýmýz loadPage fonksiyonunu kullanarak detay sayfasýný yükle
+//       // (ciktilarim-detay.html dosyasýnýn projenizde olduðunu varsayýyoruz)
+//       if (typeof loadPage === 'function') {
+//         loadPage('ciktilarim-detay.html');
+//       } else {
+//         // Alternatif olarak, doðrudan yönlendirme de yapabilirsiniz
+//         // window.location.href = `ciktilarim-detay.html?id=${dataId}`;
+//       }
+//     });
+//   });
+
+//   // --- Filtre Butonlarý Mantýðý ---
+//   const filterButtons = document.querySelectorAll('.btn-filter');
+//   const tableRows = document.querySelectorAll('.outputs-table tbody tr');
+
+//   filterButtons.forEach(button => {
+//     button.addEventListener('click', function() {
+//       // Aktif butonu güncelle
+//       filterButtons.forEach(btn => btn.classList.remove('active'));
+//       this.classList.add('active');
+
+//       const filter = this.getAttribute('data-filter');
+
+//       // Satýrlarý filtreye göre göster/gizle
+//       tableRows.forEach(row => {
+//         const rowType = row.getAttribute('data-type');
+//         if (filter === 'tumu' || filter === rowType) {
+//           row.style.display = ''; // Satýrý göster
+//         } else {
+//           row.style.display = 'none'; // Satýrý gizle
+//         }
+//       });
+//     });
+//   });
+// }
+
+// // ÖNEMLÝ: Mevcut `loadPage` fonksiyonunuzu, içerik yüklendikten sonra
+// // bu yeni fonksiyonu çaðýracak þekilde güncelleyin.
+// const loadPage = async (pageUrl) => {
+//   const mainContent = document.querySelector('.main-content');
+//   if (!mainContent) return;
+
+//   try {
+//     const response = await fetch(pageUrl);
+//     if (!response.ok) throw new Error('Sayfa yüklenemedi.');
+    
+//     const pageHtml = await response.text();
+//     const tempDiv = document.createElement('div');
+//     tempDiv.innerHTML = pageHtml;
+    
+//     const newContent = tempDiv.querySelector('.outputs-container') || tempDiv.querySelector('.invoice-detail-container') || tempDiv.querySelector('.ana-sayfa-container');
+    
+//     if (newContent) {
+//       mainContent.innerHTML = newContent.innerHTML;
+      
+//       // --- YENÝ EKLENEN SATIR ---
+//       // Yeni yüklenen içerik için týklama ve filtreleme gibi script'leri baþlat.
+//       initializePageSpecificScripts();
+      
+//       // Zoom gibi diðer spesifik script'leri de burada baþlatabilirsiniz.
+//       if (typeof initializeZoom === 'function') {
+//         initializeZoom();
+//       }
+//     }
+//   } catch (error) {
+//     console.error('Ýçerik yüklenirken hata oluþtu:', error);
+//     mainContent.innerHTML = `<p style="color: var(--danger);">Ýçerik yüklenirken bir hata oluþtu.</p>`;
+//   }
+// };
+
+
+// // Sayfa ilk yüklendiðinde de script'leri çalýþtýr
+// document.addEventListener('DOMContentLoaded', () => {
+//     // Diðer global script'leriniz...
+    
+//     // anasayfa.html ilk açýldýðýnda içerisindeki script'leri de baþlat
+//     initializePageSpecificScripts();
+// });
+
+// Sayfa tamamen yüklendiðinde bu ana fonksiyon çalýþacak -->
+

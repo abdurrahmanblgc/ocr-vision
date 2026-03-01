@@ -1,0 +1,19 @@
+{
+  "name": "neurosync-ocr-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static site with live-reload dev server",
+  "scripts": {
+    "dev": "browser-sync start --server . --files 'index.html, assets/css/*.css, assets/js/*.js, assets/img/*, video.MP4' --no-ui --port 5500 --open",
+    "start": "npm run dev",
+    "stop": "lsof -ti:5500 | xargs kill -9 || true"
+  },
+  "devDependencies": {
+    "browser-sync": "^3.0.4"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  }
+}
